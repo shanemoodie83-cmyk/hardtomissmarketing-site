@@ -210,6 +210,10 @@ input:focus,textarea:focus{border-color:var(--navy);outline:3px solid rgba(214,4
 textarea{min-height:110px;resize:vertical}
 form.mail .btn{width:100%;margin-top:16px}
 .form-msg{font-size:.9rem;color:var(--slate);margin:10px 0 0}
+.form-msg.ok{color:#146c3a;font-weight:600}
+.form-msg.err{color:#b3261e;font-weight:600}
+form.mail .req{color:#d62839}
+form.mail .hp{position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden}
 
 /* footer */
 .foot{background:#0c1b2e;color:#c3cedd;padding:44px 0 110px;font-size:.92rem}

@@ -441,17 +441,22 @@
         </div>
         <p class="where">Based in Darwin NT.</p>
       </div>
-      <form class="mail" id="mockup-form" action="mailto:shane@hardtomissmarketing.com?subject=Free%20mock-up%20request" method="post" enctype="text/plain">
+      <form class="mail" id="mockup-form" action="https://api.web3forms.com/submit" method="POST" novalidate>
         <h3>Or fill this in</h3>
-        <p class="hint">This opens your email app with your details filled in, ready to send. Nothing is stored on this website.</p>
+        <p class="hint">Your details come straight to Shane's inbox. Nothing is stored on this website.</p>
+        <input type="hidden" name="access_key" value="8e01e6f2-0183-4ae6-9fd7-1f6e7fbb8c13">
+        <input type="hidden" name="subject" value="Free mock-up request — Hard to Miss Marketing website">
+        <input type="hidden" name="from_name" value="Hard to Miss Marketing website">
         <div class="fields">
-          <div><label for="f-name">Your name</label><input id="f-name" name="Name" autocomplete="name" required></div>
-          <div><label for="f-biz">Business name</label><input id="f-biz" name="Business" autocomplete="organization" required></div>
-          <div><label for="f-phone">Phone</label><input id="f-phone" name="Phone" type="tel" autocomplete="tel" inputmode="tel"></div>
-          <div><label for="f-trade">What you do</label><input id="f-trade" name="Trade" placeholder="e.g. electrician, cafe, cleaning"></div>
-          <div class="full"><label for="f-msg">Anything else? (optional)</label><textarea id="f-msg" name="Message" rows="4" placeholder="Your current website or Facebook page, the areas you cover, anything you'd like in the mock-up."></textarea></div>
+          <div><label for="f-name">Your name <span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" autocomplete="name" required></div>
+          <div><label for="f-biz">Business name <span class="req" aria-hidden="true">*</span></label><input id="f-biz" name="business" autocomplete="organization" required></div>
+          <div><label for="f-phone">Phone <span class="req" aria-hidden="true">*</span></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></div>
+          <div><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com.au"></div>
+          <div class="full"><label for="f-trade">What you do</label><input id="f-trade" name="trade" placeholder="e.g. electrician, cafe, cleaning"></div>
+          <div class="full"><label for="f-msg">Anything else? (optional)</label><textarea id="f-msg" name="message" rows="4" placeholder="Your current website or Facebook page, the areas you cover, anything you'd like in the mock-up."></textarea></div>
+          <div class="hp" aria-hidden="true"><label for="f-botcheck">Leave this box unticked</label><input id="f-botcheck" name="botcheck" type="checkbox" tabindex="-1" autocomplete="off"></div>
         </div>
-        <button class="btn btn-red" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Open email to send</button>
+        <button class="btn btn-red" id="f-submit" type="submit"><svg class="ico" aria-hidden="true"><use href="#i-mail"/></svg>Send my request</button>
         <p class="form-msg" id="form-msg" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -491,16 +496,26 @@
 <script>
 (function(){
   var f=document.getElementById('mockup-form');if(!f)return;
+  var msg=document.getElementById('form-msg');
+  var btn=document.getElementById('f-submit');
+  var labelHTML=btn?btn.innerHTML:''; var sending=false;
+  function show(t,cls){ msg.textContent=t; msg.className='form-msg'+(cls?' '+cls:''); }
+  function setSending(on){ sending=on; if(btn){ btn.disabled=on; btn.innerHTML=on?'Sending…':labelHTML; } f.setAttribute('aria-busy',on?'true':'false'); }
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    if(!f.reportValidity())return;
-    var v=function(id){return document.getElementById(id).value.trim()};
-    var biz=v('f-biz');
-    var body='Hi Shane,\n\nI would like a free website mock-up.\n\n'+
-      'Name: '+v('f-name')+'\nBusiness: '+biz+'\nPhone: '+v('f-phone')+'\nWhat we do: '+v('f-trade')+'\n\n'+v('f-msg')+'\n';
-    var href='mailto:shane@hardtomissmarketing.com?subject='+encodeURIComponent('Free mock-up request: '+biz)+'&body='+encodeURIComponent(body);
-    window.location.href=href;
-    document.getElementById('form-msg').textContent='Your email app should open now with everything filled in. Just press send. If nothing happens, email shane@hardtomissmarketing.com or call 0478 582 656.';
+    if(sending) return;
+    if(!f.checkValidity()){ f.reportValidity(); return; }
+    if(f.elements.botcheck&&f.elements.botcheck.checked){ f.reset(); return; }
+    show('', '');
+    setSending(true);
+    fetch('https://api.web3forms.com/submit',{method:'POST',headers:{Accept:'application/json'},body:new FormData(f)})
+      .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ return {ok:r.ok,json:j}; }); })
+      .then(function(res){
+        if(res.ok&&res.json&&res.json.success){ f.reset(); show('Thanks — your request is in. Shane will get back to you shortly.','ok'); }
+        else { throw new Error((res.json&&res.json.message)||'the form could not be sent'); }
+      })
+      .catch(function(){ show('Sorry — your message didn\'t go through. Please try again, or call Shane on 0478 582 656.','err'); })
+      .then(function(){ setSending(false); });
   });
 })();
 </script>
